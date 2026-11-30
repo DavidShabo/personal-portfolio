@@ -1,16 +1,64 @@
-# React + Vite
+# Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Next.js portfolio with a three.js intro: draw the bow, shoot the arrow into the sun, arrive at the page.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Needs Node.js 20 or newer. Run these inside this folder (the one with `package.json`).
 
-## React Compiler
+```bash
+npm install
+```
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+```bash
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Open http://localhost:3000. The intro plays on a first visit only; add `?intro` to the address
+(http://localhost:3000/?intro) or use "Replay the intro" in the footer to see it again.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Put your content in
+
+Everything the site says is in **`content/site.ts`**. Replace each `[bracketed prompt]` with your own text.
+Lists (projects, skills, experience, links) take as many entries as you like, and any optional field left
+as `""` is hidden.
+
+For the Resume link, save your PDF as `public/resume.pdf` (or set `resumeUrl` to `""` to hide the link).
+
+## Publish it
+
+The simplest route is Vercel (free):
+
+1. Put this folder in a GitHub repository.
+2. At vercel.com, choose "Add New Project", import the repository, and accept the defaults.
+
+Or build and serve it yourself:
+
+```bash
+npm run build
+```
+
+```bash
+npm start
+```
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `content/site.ts` | All the text on the site |
+| `components/Portfolio.tsx`, `app/globals.css` | The portfolio page and its styling |
+| `components/intro/Intro.tsx` | Intro overlay text, skip button, first-visit logic |
+| `components/intro/scene.ts` | Sets up the renderer and wires the parts together |
+| `components/intro/director.ts`, `framing.ts` | Camera moves, input, the flight, idle demo and auto-fire |
+| `components/intro/sun.ts`, `post.ts` | The sun shader and final image grading |
+| `components/intro/environment/` | Terrace, ruins, props, lights |
+| `components/intro/landscape/` | Sky, mountains, cloud sea, birds |
+| `components/intro/bow/` | Bow limb solver, string, arrow, their textures |
+| `components/intro/math.ts`, `glsl.ts` | Shared maths and shader helpers |
+| `public/assets/` | Scanned textures, sky and models |
+
+## Credits
+
+Textures, sky and scanned models are from Poly Haven (CC0). The full list is in
+`public/assets/intro/CREDITS.md`. The code is MIT licensed (see `LICENSE`; put your name in it).

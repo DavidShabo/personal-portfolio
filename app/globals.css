@@ -1,0 +1,803 @@
+/*
+ * A sunlit wall of white Pentelic marble with a name cut into it.
+ * The stone is two layers of real photographed texture (Poly Haven, CC0):
+ * a fine-grained ground and a larger sheet of soft grey veining multiplied
+ * over it, at different scales so the repeat never lines up on a long page.
+ * Only the name is incised; everything else is flat ink. Aegean blue marks
+ * links; gold is reserved for hover and the favicon's sun. One carved
+ * meander runs under the hero; a carved moulding closes the page.
+ *
+ * Type: Cormorant (display) + Hanken Grotesk (reading).
+ */
+
+:root {
+  --stone: #e6e6e3; /* average of the marble, used before it loads */
+  --ink: #1b1c1e;
+  --ink-2: #45474b; /* AA on the darkest veins */
+  --carve: #55575c; /* the shadowed floor of an incised letter */
+  --gold: #b8862b;
+  --aegean: #1f4e79;
+  --joint: rgba(40, 44, 52, 0.26);
+  --lit: rgba(255, 255, 255, 0.72);
+  --scene-dark: #0b0d10;
+
+  --marble-ground: url("/assets/page/marble-ground.webp");
+  --marble-veins: url("/assets/page/marble-veins.webp");
+  --meander: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2236%22%3E%3Cg fill=%22none%22 stroke-linecap=%22square%22 stroke-width=%222.2%22%3E%3Cpath d=%22M0 2H26M0 34H26 M0 28H26M22 28V8H3V22H16V14H9V18%22 transform=%22translate(.8 1)%22 stroke=%22%23fff%22 stroke-opacity=%22.95%22/%3E%3Cpath d=%22M0 2H26M0 34H26 M0 28H26M22 28V8H3V22H16V14H9V18%22 transform=%22translate(-.4 -.5)%22 stroke=%22%2323262b%22 stroke-opacity=%22.42%22/%3E%3Cpath d=%22M0 2H26M0 34H26 M0 28H26M22 28V8H3V22H16V14H9V18%22 stroke=%22%235f6368%22 stroke-opacity=%22.3%22 stroke-width=%221.4%22/%3E%3C/g%3E%3C/svg%3E");
+
+  --serif: "Cormorant Variable", "Cormorant", "Iowan Old Style", "Palatino Linotype", serif;
+  --sans: "Hanken Grotesk Variable", "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+
+  --gutter: clamp(1rem, 4.5vw, 4rem);
+  --col-gap: clamp(1rem, 2.4vw, 2.5rem);
+  --section-space: clamp(3rem, 6vw, 5rem);
+  --measure: 36rem; /* about 68 characters of body text */
+
+  --ease-out: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
+  -webkit-text-size-adjust: 100%;
+  background: var(--stone);
+}
+
+body {
+  margin: 0;
+  background-color: var(--stone);
+  background-image: var(--marble-veins), var(--marble-ground);
+  background-size: 2200px auto, 1300px auto;
+  background-blend-mode: multiply, normal;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.125rem;
+  font-weight: 420;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 40rem) {
+  body {
+    background-size: 1400px auto, 900px auto;
+  }
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--aegean);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Intro overlay (over the photoreal sunrise)                          */
+/* ------------------------------------------------------------------ */
+
+.intro,
+.intro-flash {
+  position: fixed;
+  inset: 0;
+}
+
+.intro {
+  z-index: 100;
+  display: none;
+  overflow: hidden;
+  background: var(--scene-dark);
+  color: #ffffff;
+  font-family: var(--sans);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[data-intro="play"] .intro {
+  display: block;
+}
+
+html[data-intro="play"],
+html[data-intro="play"] body {
+  overflow: hidden;
+  height: 100%;
+}
+
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.intro-canvas:active {
+  cursor: grabbing;
+}
+
+html[data-intro-ready] .intro-canvas {
+  opacity: 1;
+}
+
+.intro-flash {
+  z-index: 110;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-greeting,
+.intro-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: min(100% - 2rem, 46rem);
+  margin-inline: auto;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s var(--ease-out);
+  isolation: isolate;
+  text-shadow:
+    0 1px 2px rgba(11, 13, 16, 0.45),
+    0 0 28px rgba(11, 13, 16, 0.4);
+}
+
+/* a soft neutral scrim so white type holds over bright sky */
+.intro-greeting::before,
+.intro-hint::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -55% -18%;
+  background: radial-gradient(closest-side, rgba(11, 13, 16, 0.36), rgba(11, 13, 16, 0.14) 60%, rgba(11, 13, 16, 0));
+}
+
+.intro-greeting.is-on,
+.intro-hint.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.intro-greeting {
+  bottom: 9vh;
+  width: min(100% - 2rem, 62rem);
+}
+
+.intro-greeting::before {
+  inset: -30% -6%;
+}
+
+html[data-intro-ready] .intro-greeting.is-on {
+  transition-delay: 0.5s;
+}
+
+.intro-hello {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.intro-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  /* a typical two-word name stays on one line at 1280px */
+  font-size: clamp(1.75rem, 5.6vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.intro-tagline {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.25rem, 2.1vw, 1.625rem);
+  line-height: 1.25;
+  margin-top: 0.35rem;
+  text-wrap: balance;
+}
+
+.intro-hint {
+  bottom: max(7vh, 2.5rem);
+}
+
+.intro-hint-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.05;
+}
+
+.intro-hint-sub {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  margin-top: 0.35rem;
+}
+
+.intro-meter {
+  display: block;
+  width: min(220px, 60vw);
+  height: 2px;
+  margin: 1.1rem auto 0;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 6px rgba(11, 13, 16, 0.35);
+}
+
+.intro-meter-fill {
+  display: block;
+  height: 100%;
+  background: #ffffff;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.intro-skip {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-shadow: 0 1px 3px rgba(11, 13, 16, 0.6);
+  cursor: pointer;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.intro-skip:hover {
+  text-decoration-color: #ffffff;
+}
+
+.intro-skip:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page frame                                                           */
+/* ------------------------------------------------------------------ */
+
+.site {
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 50;
+  left: 1rem;
+  top: -5rem;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Incised letters: the upper edge of the cut falls into shadow and the
+   lower lip catches the sun. Used on the hero name only. */
+.carved {
+  color: var(--carve);
+  text-shadow:
+    0 max(1px, 0.016em) 0 rgba(255, 255, 255, 0.9),
+    0 calc(-1 * max(1px, 0.01em)) 0 rgba(20, 22, 26, 0.5);
+}
+
+/* links: Aegean blue, underlined clear of descenders, gilded on hover */
+.text-link,
+.masthead a,
+.replay {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition:
+    text-decoration-color 0.15s ease,
+    text-decoration-thickness 0.15s ease;
+}
+
+.text-link,
+.replay {
+  color: var(--aegean);
+  text-decoration-color: rgba(31, 78, 121, 0.4);
+}
+
+.masthead a {
+  text-decoration-color: transparent;
+}
+
+.text-link:hover,
+.text-link:focus-visible,
+.masthead a:hover,
+.masthead a:focus-visible,
+.replay:hover,
+.replay:focus-visible {
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+}
+
+/* a shallow carved moulding: a cut line with the sunlit fillet below */
+.row + .row,
+.colophon::before {
+  border-top: 1px solid var(--joint);
+  box-shadow: inset 0 1px 0 var(--lit);
+}
+
+/* the carved meander, once, under the hero. `round` scales the tile so a
+   whole number of keys always fits the width: no glyph is ever cut. */
+.meander {
+  height: 54px;
+  background-image: var(--meander);
+  background-size: 39px 54px;
+  background-repeat: round no-repeat;
+}
+
+.section-head {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.sub-head {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.625rem;
+  line-height: 1.1;
+  margin-bottom: 0.6rem;
+}
+
+.body-text {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+.body-text + .body-text,
+.standfirst + .body-text {
+  margin-top: 1em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Masthead                                                             */
+/* ------------------------------------------------------------------ */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-top: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.masthead-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  padding-block: 0.5rem;
+}
+
+.masthead-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(1rem, 2.4vw, 2rem);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.masthead-links a {
+  display: inline-block;
+  padding-block: 0.6rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Grid                                                                 */
+/* ------------------------------------------------------------------ */
+
+.section,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--col-gap);
+}
+
+@media (min-width: 54rem) {
+  .section {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .rows,
+  .row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero: the name cut into the wall, everything set from one left edge  */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  padding-top: clamp(4rem, 14vh, 9rem);
+  padding-bottom: clamp(2.5rem, 7vh, 4.5rem);
+}
+
+.hero-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 7.4vw, 7.25rem);
+  line-height: 1.02;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  margin-left: -0.04em; /* optical: the bracket and Y overhang the edge */
+}
+
+.hero-role {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.2;
+  max-width: 30em;
+  margin-top: clamp(0.75rem, 1.6vw, 1.25rem);
+  text-wrap: balance;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 1.25rem;
+  font-weight: 500;
+}
+
+.hero-links a {
+  display: inline-block;
+  padding-block: 0.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sections                                                             */
+/* ------------------------------------------------------------------ */
+
+.section {
+  padding-block: var(--section-space) 0;
+}
+
+.section > .section-head {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* About: the introduction on the left, facts and skills on the right */
+
+.standfirst {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.3;
+  max-width: 26em;
+  text-wrap: pretty;
+}
+
+.about-side {
+  margin-top: 2.5rem;
+}
+
+.facts {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+}
+
+.fact {
+  display: contents;
+}
+
+.facts dt {
+  color: var(--ink-2);
+}
+
+.skills {
+  margin-top: 2.25rem;
+}
+
+.skill {
+  max-width: var(--measure);
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+
+.skill + .skill {
+  margin-top: 0.75rem;
+}
+
+.skill-group {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+@media (min-width: 54rem) {
+  .about-text {
+    grid-column: 1 / span 7;
+  }
+
+  .about-side {
+    grid-column: 9 / span 4;
+    margin-top: 0.4rem;
+  }
+}
+
+/* Projects: the work on the left, stack and links on the right */
+
+.row {
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+.project-title,
+.job-role {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.project-title {
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  margin-bottom: 0.6rem;
+}
+
+.project-year {
+  margin-left: 0.75rem;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.project-built {
+  margin-top: 0.6em;
+}
+
+.project-side {
+  margin-top: 0.9rem;
+  font-size: 0.9375rem;
+}
+
+.project-stack {
+  color: var(--ink-2);
+  max-width: 24rem;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.3rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.project-links a {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
+@media (min-width: 54rem) {
+  .project-main {
+    grid-column: 1 / span 7;
+  }
+
+  .project-side {
+    grid-column: 9 / span 4;
+    margin-top: 0;
+    padding-top: 0.85rem; /* sit level with the title's x-height */
+  }
+}
+
+/* Experience: dates in the margin */
+
+.job-period {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-bottom: 0.35rem;
+}
+
+.job-role {
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+}
+
+.job-place {
+  color: var(--ink-2);
+  margin: 0.15rem 0 0.6rem;
+}
+
+@media (min-width: 54rem) {
+  .job-period {
+    grid-column: 1 / span 3;
+    padding-top: 0.45rem;
+    margin-bottom: 0;
+  }
+
+  .job-main {
+    grid-column: 4 / span 7;
+  }
+}
+
+/* Contact: one line and the address, set large */
+
+.contact-email {
+  margin-top: 1rem;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.contact-email .text-link {
+  text-underline-offset: 0.14em;
+}
+
+.contact-email .text-link:hover,
+.contact-email .text-link:focus-visible {
+  text-decoration-thickness: 3px;
+}
+
+@media (min-width: 54rem) {
+  .contact-main {
+    grid-column: 1 / span 9;
+  }
+}
+
+/* Footer: a moulding, then a short note on how the site was made */
+
+.colophon {
+  margin-top: var(--section-space);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.colophon::before {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.colophon-body .body-text {
+  max-width: 40rem;
+}
+
+.replay {
+  display: inline;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ */
+/* Arrival. The intro's white flash fades over 1.6s. The marble below  */
+/* is pale, so the name is simply there, already carved, as it clears; */
+/* the role line and the masthead settle in a moment later. Only after */
+/* the intro ran (data-intro="done"), never when it was skipped.       */
+/* ------------------------------------------------------------------ */
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+html[data-intro="done"] .hero-role,
+html[data-intro="done"] .hero-links {
+  animation: settle 1s var(--ease-out) 0.9s both;
+}
+
+html[data-intro="done"] .masthead {
+  animation: settle 1s var(--ease-out) 1.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html[data-intro="done"] .hero-role,
+  html[data-intro="done"] .hero-links,
+  html[data-intro="done"] .masthead {
+    animation: none;
+  }
+
+  .intro-greeting,
+  .intro-hint,
+  .intro-canvas {
+    transition: none;
+  }
+}
