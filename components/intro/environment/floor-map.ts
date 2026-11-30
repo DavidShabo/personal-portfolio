@@ -59,6 +59,26 @@ function canvas2d(n: number, fill: string) {
   return g;
 }
 
+/**
+ * A transparent N x N canvas to paint one channel on before it is blurred. Setting `filter` on a
+ * context blurs every stroke and fill separately, which took many seconds for the hundreds of
+ * marks painted here; painting them sharp and blurring the finished layer once looks the same.
+ */
+function layer2d(n: number) {
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  return c.getContext("2d")!;
+}
+
+/** Blur a painted layer once and lay it over a canvas filled with `base`. */
+function blurOnto(n: number, base: string, layer: CanvasRenderingContext2D, blurPx: number) {
+  const out = canvas2d(n, base);
+  out.filter = `blur(${blurPx.toFixed(1)}px)`;
+  out.drawImage(layer.canvas, 0, 0);
+  out.filter = "none";
+  return out;
+}
+
 /** Convex hull of 2D points (monotone chain). */
 function hull2(pts: [number, number][]) {
   const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -108,8 +128,7 @@ function strokePaths(g: CanvasRenderingContext2D, f: MapFrame, r: Rng, n: number
 
 function paintTone(f: MapFrame, slabs: Rect[], casters: Caster[], r: Rng) {
   const { N, S, X } = f;
-  const T = canvas2d(N, "rgb(128,128,128)");
-  T.filter = `blur(${Math.max(1, 0.02 * S).toFixed(1)}px)`;
+  const T = layer2d(N);
   // grime in the joints
   T.strokeStyle = "rgba(30,24,20,0.4)";
   T.lineWidth = Math.max(1.5, 0.045 * S);
@@ -147,8 +166,7 @@ function paintTone(f: MapFrame, slabs: Rect[], casters: Caster[], r: Rng) {
     T.arc(X(c.x), X(c.z), rad * S, 0, Math.PI * 2);
     T.fill();
   }
-  T.filter = "none";
-  return T;
+  return blurOnto(N, "rgb(128,128,128)", T, Math.max(1, 0.02 * S));
 }
 
 const ink = (g: CanvasRenderingContext2D, a = 0.9) => {
@@ -267,8 +285,7 @@ function rubAway(f: MapFrame, g: CanvasRenderingContext2D, seed: number) {
 
 /** Long shadows of the casters, projected away from the sun and blurred. */
 function paintShadows({ N, S, X }: MapFrame, casters: Caster[], sun: THREE.Vector3) {
-  const L = canvas2d(N, "white");
-  L.filter = `blur(${Math.max(1, 0.035 * S).toFixed(1)}px)`;
+  const L = layer2d(N);
   L.fillStyle = "rgba(0,0,0,0.92)";
   L.strokeStyle = "rgba(0,0,0,0.92)";
   L.lineCap = "round";
@@ -300,7 +317,7 @@ function paintShadows({ N, S, X }: MapFrame, casters: Caster[], sun: THREE.Vecto
       }
     }
   }
-  return L;
+  return blurOnto(N, "white", L, Math.max(1, 0.035 * S));
 }
 
 /** Pack the red channel of four canvases into one RGBA texture. */
