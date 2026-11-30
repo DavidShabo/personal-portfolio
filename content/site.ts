@@ -1,11 +1,10 @@
 /**
  * Everything the site says lives in this one file.
- * Replace each [bracketed prompt] with your own words and save.
  * Lists (facts, projects, skills, experience, profiles) can hold as many
  * entries as you like: the page lays itself out for one entry or for eight.
  */
 
-/** One row in the project index. Leave `repo` or `demo` as "" to hide that link. */
+/** One row in the project index. Leave `year`, `built`, `repo` or `demo` as "" to hide it. */
 export interface Project {
   title: string;
   year: string;
@@ -18,66 +17,79 @@ export interface Project {
 
 export const site = {
   // the intro greeting, the large name at the top of the page and the browser tab
-  name: "[Your full name]",
-  // one line under your name: the role you are applying for and your focus
-  tagline: "[Your role and focus, e.g. Software engineer, backend and distributed systems]",
+  name: "David Shabo",
+  // one line under your name: your role and focus
+  tagline: "Full stack developer, working across web applications and AI",
 
-  // Your CV. Drop the PDF into the public/ folder as resume.pdf (or change
-  // this path to match the file name). Set to "" to hide the Resume links.
+  // Your CV. The PDF lives in the public/ folder as resume.pdf.
+  // Set to "" to hide the Resume links.
   resumeUrl: "/resume.pdf",
   resumeLabel: "Resume (PDF)",
 
   // shown under your name; delete one to hide it
-  profiles: [
-    { label: "GitHub", href: "https://github.com/[your-username]" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/[your-profile]" },
-  ],
+  profiles: [{ label: "GitHub", href: "https://github.com/DavidShabo" }],
 
   about: {
     heading: "About",
     // the first paragraph is set large, like the opening of a magazine feature
     paragraphs: [
-      "[Two or three sentences on what kind of engineer you are: the problems you like, the scale you have worked at, and what you build best.]",
-      "[A second paragraph on your background (degree, bootcamp, self-taught, career change), what you care about in code, and the role you are looking for next.]",
+      "Computer Science graduate from the University of Windsor with a passion for full-stack development, AI, and problem-solving.",
+      "Currently working as a Systems Analyst at Magna International, on the company's manufacturing execution system and internal full-stack applications, and open to new opportunities.",
     ],
     // short facts beside the introduction; delete any you don't need
     facts: [
-      { label: "Based in", value: "[Your city]" },
-      { label: "Focus", value: "[e.g. Backend, frontend, infrastructure]" },
-      { label: "Open to", value: "[e.g. Full-time, remote or hybrid]" },
+      { label: "Based in", value: "Windsor, ON, Canada" },
+      { label: "Focus", value: "Full-stack development and AI" },
+      {
+        label: "Education",
+        value: "Bachelor of Computer Science (Honours), Machine Learning specialization, University of Windsor, 2026",
+      },
     ],
   },
 
   projectsHeading: "Selected projects",
-  // newest first; each project is one row in the index
+  // each project is one row in the index
   // `built` is one line on what you built yourself and what was hard about it.
   projects: [
     {
-      title: "[Project name]",
-      year: "[Year]",
-      description: "[What it is, who uses it, and the one result you are proudest of, e.g. users, speed-up, uptime.]",
-      built: "[What you built yourself and the hardest problem you solved along the way.]",
-      stack: ["[Language]", "[Framework]", "[Database]", "[Hosting or infra]"],
-      repo: "https://github.com/[your-username]/[repo]",
-      demo: "https://[live-url]",
+      title: "Multi-Agent RL Traffic System",
+      year: "",
+      description:
+        "A multi-agent reinforcement learning system that simulates a driving environment with MetaDrive. Trains coordinated traffic agents with RLlib to navigate, avoid collisions, and optimize flow in a realistic simulated world.",
+      built: "",
+      stack: ["Python", "MetaDrive", "RLlib", "Reinforcement Learning", "Multi-Agent Systems"],
+      repo: "https://github.com/DavidShabo/MARL-Traffic-System",
+      demo: "",
     },
     {
-      title: "[Project name]",
-      year: "[Year]",
-      description: "[What it is, who uses it, and the one result you are proudest of.]",
-      built: "[What you built yourself and the hardest problem you solved along the way.]",
-      stack: ["[Language]", "[Framework]", "[Database]"],
-      repo: "https://github.com/[your-username]/[repo]",
-      demo: "https://[live-url]",
+      title: "Pixi",
+      year: "In progress",
+      description:
+        "An AI harness for orchestrating and running autonomous agent workflows. Currently building the core runtime, tooling, and execution pipeline.",
+      built: "",
+      stack: ["Python", "AI Agents", "LLM Orchestration"],
+      repo: "",
+      demo: "",
     },
     {
-      title: "[Project name]",
-      year: "[Year]",
-      description: "[What it is, who uses it, and the one result you are proudest of.]",
-      built: "[What you built yourself and the hardest problem you solved along the way.]",
-      stack: ["[Language]", "[Library or tool]"],
-      repo: "https://github.com/[your-username]/[repo]",
-      demo: "", // no live version: the link is hidden
+      title: "Full Stack Password Manager",
+      year: "",
+      description:
+        "Secure password management application with encrypted user credentials and hashed authentication. Features a React frontend and Python backend with PostgreSQL database integration.",
+      built: "",
+      stack: ["React", "Python", "PostgreSQL", "JavaScript", "HTML/CSS"],
+      repo: "https://github.com/David-Fr-afk/Password-Manager",
+      demo: "",
+    },
+    {
+      title: "AI-Powered Dino Runner",
+      year: "",
+      description:
+        "An AI that uses NEAT to play the Chrome Dino game on its own, applying neural networks and genetic algorithms to evolve its strategy.",
+      built: "",
+      stack: ["Python", "NEAT", "Machine Learning", "Neural Networks"],
+      repo: "https://github.com/David-Fr-afk/Ai-plays-DINO",
+      demo: "",
     },
   ] as Project[],
   // link labels used on every project
@@ -88,15 +100,19 @@ export const site = {
   skills: [
     {
       group: "Languages",
-      items: ["[The language you know best]", "[Another you use at work]", "[One you are learning now]"],
+      items: ["TypeScript", "Python", "JavaScript", "SQL"],
     },
     {
-      group: "Frameworks and libraries",
-      items: ["[e.g. React]", "[e.g. Node.js or Django]", "[e.g. a testing library]"],
+      group: "Frontend and web",
+      items: ["React", "Next.js", "Three.js", "Angular", "HTML/CSS", "responsive design"],
     },
     {
-      group: "Infrastructure and tools",
-      items: ["[e.g. PostgreSQL]", "[e.g. Docker or Kubernetes]", "[e.g. AWS, GCP or CI you have set up]"],
+      group: "Backend and tools",
+      items: ["Node.js", "PostgreSQL", "Docker", "Git"],
+    },
+    {
+      group: "AI and methods",
+      items: ["machine learning", "reinforcement learning", "Agile development"],
     },
   ],
 
@@ -104,23 +120,32 @@ export const site = {
   experienceHeading: "Experience",
   experience: [
     {
-      role: "[Your current job title]",
-      place: "[Company or school]",
-      period: "[2023 – present]",
-      summary: "[One or two sentences on what you own, the stack, and one measurable thing you shipped or improved.]",
+      role: "Systems Analyst",
+      place: "Magna International",
+      period: "March 2026 – present",
+      summary:
+        "Work on the company's MES (Manufacturing Execution System) and develop internal full-stack applications to support manufacturing operations, using Next.js, SQL Server, C#/.NET, OPC Router and Ignition SCADA.",
     },
     {
-      role: "[Previous job title]",
-      place: "[Company or school]",
-      period: "[2020 – 2023]",
-      summary: "[One or two sentences on what you built there and what you learned.]",
+      role: "Software Developer, intern",
+      place: "Data Solutions Group",
+      period: "Sep – Dec 2025",
+      summary:
+        "Developed an internal CRM feature to track and display customer contract renewals, with React, TypeScript, Next.js and PostgreSQL, while also providing IT support using Azure AD and ServiceNow.",
+    },
+    {
+      role: "Full Stack Developer, intern",
+      place: "Rocket Studio Innovation",
+      period: "Summer 2024",
+      summary:
+        "Developed and enhanced a company-wide interview scheduling application, refactored code to reduce technical debt, and resolved front-end and back-end issues to improve responsiveness and reliability.",
     },
   ],
 
   contact: {
     heading: "Contact",
-    blurb: "[One line on what you would like to hear about, e.g. engineering roles, interviews, or a project you want help with.]",
-    email: "[you@yourdomain.com]",
+    blurb: "Let's connect and discuss opportunities.",
+    email: "dvdshabo@gmail.com",
   },
 
   // labels for the navigation
@@ -134,9 +159,8 @@ export const site = {
 
   footer: {
     notesHeading: "Notes on this site",
-    // Make this true to your own involvement before you publish it.
     notes:
-      "The intro is a real-time WebGL scene built with Next.js and three.js. I designed and directed it and built it with AI coding agents: I set the art direction, reviewed each pass and made the calls on scope and performance. The sun is a hand-written shader, the bow’s limbs bend from a small beam solver driven by the string, and the sky and materials are photo scans from Poly Haven (CC0).",
+      "The intro is a real-time WebGL scene built with Next.js and three.js. The sun is a custom shader, the bow’s limbs bend from a small beam solver driven by the string, and the sky and materials are photo scans from Poly Haven (CC0).",
     // a text link at the end of the note that plays the intro again
     replay: "Replay the intro",
   },
