@@ -19,7 +19,7 @@ export const site = {
   // the intro greeting, the large name at the top of the page and the browser tab
   name: "David Shabo",
   // one line under your name: your role and focus
-  tagline: "Full stack developer, working across web applications and AI",
+  tagline: "Software engineer, working across full-stack applications and AI",
 
   // Your CV. The PDF lives in the public/ folder as resume.pdf.
   // Set to "" to hide the Resume links.
@@ -39,10 +39,10 @@ export const site = {
     // short facts beside the introduction; delete any you don't need
     facts: [
       { label: "Based in", value: "Windsor, ON, Canada" },
-      { label: "Focus", value: "Full-stack development and AI" },
+      { label: "Focus", value: "Full-stack development, local LLMs and reinforcement learning" },
       {
         label: "Education",
-        value: "Bachelor of Computer Science (Honours), Machine Learning specialization, University of Windsor, 2026",
+        value: "Bachelor of Computer Science, Artificial Intelligence specialization, University of Windsor",
       },
     ],
   },
@@ -52,13 +52,36 @@ export const site = {
   // `built` is one line on what you built yourself and what was hard about it.
   projects: [
     {
-      title: "Multi-Agent RL Traffic System",
+      title: "Thinker",
+      year: "In progress",
+      description:
+        "An inference-time reasoning controller for local LLMs: a plug-in that cuts wasted thinking tokens in local reasoning models while leaving the base weights untouched. Prototyped on a 27B Qwen-based model running through llama.cpp across two Intel Arc GPUs.",
+      built:
+        "Implemented a DEER-style early-exit loop that forces trial answers during thinking, reads confidence from token probabilities, and stops reasoning after three consecutive matching answers. Checks are placed on a budget schedule from a predicted thinking length, with peek history kept in a chained tree.",
+      stack: ["Python", "llama.cpp", "GGUF", "Intel Arc (SYCL/Vulkan)"],
+      repo: "",
+      demo: "",
+    },
+    {
+      title: "Multi-Agent Traffic Simulation",
       year: "",
       description:
-        "A multi-agent reinforcement learning system that simulates a driving environment with MetaDrive. Trains coordinated traffic agents with RLlib to navigate, avoid collisions, and optimize flow in a realistic simulated world.",
-      built: "",
-      stack: ["Python", "MetaDrive", "RLlib", "Reinforcement Learning", "Multi-Agent Systems"],
+        "A multi-intersection traffic simulation where cooperative car and traffic light agents learn driving policies and intersection timing through reinforcement learning.",
+      built:
+        "Designed custom reward structures and RLlib/Gym-compatible pipelines for scalable training, logging, and tuning.",
+      stack: ["Python", "RLlib", "MetaDrive", "Multi-Agent RL"],
       repo: "https://github.com/DavidShabo/MARL-Traffic-System",
+      demo: "",
+    },
+    {
+      title: "Local LLM Deployment and Agent Integration",
+      year: "",
+      description:
+        "Pre-trained open-weight models deployed locally with llama.cpp and served through an OpenAI-compatible API on an Intel Arc Pro B60 GPU, with a pipeline and agent harness that lets a large agentic model delegate tasks to the local model.",
+      built:
+        "Implemented speculative decoding with a DFlash2 draft model paired with Qwen3.8-27B, and tuned GPU layer offloading, context length and batch size to raise throughput from 8 to 44 tokens/sec (5.5x). The harness handles request routing, structured output parsing, and error handling.",
+      stack: ["Python", "llama.cpp", "Speculative Decoding", "PowerShell"],
+      repo: "",
       demo: "",
     },
     {
@@ -100,19 +123,23 @@ export const site = {
   skills: [
     {
       group: "Languages",
-      items: ["TypeScript", "Python", "JavaScript", "SQL"],
+      items: ["TypeScript", "SQL", "Python", "JavaScript", "HTML/CSS", "Java", "C", "C#"],
     },
     {
-      group: "Frontend and web",
-      items: ["React", "Next.js", "Three.js", "Angular", "HTML/CSS", "responsive design"],
+      group: "Frameworks and libraries",
+      items: ["React", "Next.js", "Three.js", "Angular", "NEAT", ".NET"],
     },
     {
-      group: "Backend and tools",
-      items: ["Node.js", "PostgreSQL", "Docker", "Git"],
+      group: "AI/ML",
+      items: ["RLlib", "LLM APIs (OpenAI, Anthropic)", "reinforcement learning", "multi-agent RL (MARL)"],
     },
     {
-      group: "AI and methods",
-      items: ["machine learning", "reinforcement learning", "Agile development"],
+      group: "Data and integration",
+      items: ["SQL Server", "OPC Router", "PostgreSQL", "REST APIs", "JSON", "Ignition"],
+    },
+    {
+      group: "Tools and methods",
+      items: ["Git", "VS Code", "Agile", "OOP", "MVC"],
     },
   ],
 
@@ -121,24 +148,24 @@ export const site = {
   experience: [
     {
       role: "Systems Analyst",
-      place: "Magna International",
-      period: "March 2026 – present",
+      place: "Magna International · Windsor, ON",
+      period: "Mar 2026 – present",
       summary:
-        "Work on the company's MES (Manufacturing Execution System) and develop internal full-stack applications to support manufacturing operations, using Next.js, SQL Server, C#/.NET, OPC Router and Ignition SCADA.",
+        "Build full-stack internal tooling for manufacturing operations, including a real-time tank monitoring dashboard in Next.js, and maintain the SQL Server databases and stored procedures behind MES and SAP production workflows. Implemented OPC Router integrations connecting plant-floor systems to internal services over REST APIs, added JWT-based authentication with httpOnly cookies and custom HMAC middleware, and rewrote an external auto scheduler as an internal application, saving the company $10,000 annually.",
     },
     {
       role: "Software Developer, intern",
-      place: "Data Solutions Group",
+      place: "Data Solutions Group · Chesterfield, MO (remote)",
       period: "Sep – Dec 2025",
       summary:
-        "Developed an internal CRM feature to track and display customer contract renewals, with React, TypeScript, Next.js and PostgreSQL, while also providing IT support using Azure AD and ServiceNow.",
+        "Built backend queries and logic surfacing customer services approaching renewal in an internal sales CRM, and standardized contract data so renewal dates and service details stayed consistent. Updated frontend views to show upcoming renewals in filtered tables and dashboards, validated against real data.",
     },
     {
       role: "Full Stack Developer, intern",
-      place: "Rocket Studio Innovation",
+      place: "Rocket Studio Innovation · Windsor, ON",
       period: "Summer 2024",
       summary:
-        "Developed and enhanced a company-wide interview scheduling application, refactored code to reduce technical debt, and resolved front-end and back-end issues to improve responsiveness and reliability.",
+        "Developed and enhanced a company-wide interview scheduling application, adding status-based color coding, chronological ordering, and calendar-based lookup.",
     },
   ],
 
